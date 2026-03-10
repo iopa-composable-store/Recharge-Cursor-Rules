@@ -36,19 +36,6 @@ This applies to the **current project** only. Repeat in each project where you w
 
 ---
 
-## For admins: apply rules to all projects for the whole team
-
-To have these rules apply **automatically in every project** for every teammate (no per-project or per-person setup), use **Cursor Team Rules**.
-
-- **Requirement:** Cursor **Team** or **Enterprise** plan.
-- **Where:** [Cursor dashboard](https://cursor.com/dashboard?tab=team-content) → Team Rules.
-- **How:** Create rules there and paste in the content from this repo (e.g. from each `.mdc` file). You can make rules optional (members can turn them off) or **enforced** (required for everyone).
-- **Result:** Rules sync to all team members and apply across all their projects. No install script or per-project Remote Rule needed.
-
-There is no Cursor API to sync Team Rules from this GitHub repo; you add or update them in the dashboard. Keeping this repo as the source of truth and copy-pasting (or re-pasting) into Team Rules when you update is a common approach.
-
----
-
 ## Rules in this repo
 
 | File | Description |

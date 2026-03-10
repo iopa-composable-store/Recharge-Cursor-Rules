@@ -1,0 +1,35 @@
+---
+description: How to add custom CSS to the Recharge Subscription Widget (Shadow DOM, ::part(), where to add)
+alwaysApply: false
+---
+# Recharge Subscription Widget – Custom CSS
+
+**Canonical docs:** [How to update the Subscription Widget using CSS](https://docs.getrecharge.com/docs/how-to-update-the-subscription-widget-using-css)
+
+## Summary
+
+- The widget uses **Shadow DOM**; you cannot style internal elements with normal CSS. Use **`::part(part-value)`** to target exposed parts.
+- Add custom CSS in Recharge: **Cross-Sell & Upsell → Subscription widget → Create/customize widget → Edit styles → Advanced: enter custom CSS**.
+- Elements **outside** the Shadow DOM (e.g. `.rc-content-wrap`) can be styled with normal selectors.
+
+## Key syntax
+
+```css
+/* Target Shadow DOM parts */
+::part(rc-learn-more__trigger) { color: red; }
+::part(rc-benefits__list) { border: 1px solid black; padding: 10px; }
+::part(rc-purchase-option__discounted-price) { font-size: 20px; }
+
+/* Elements outside Shadow DOM */
+.rc-content-wrap { padding: 16px; }
+```
+
+## Common part values (Subscription Widget)
+
+- Benefits: `rc-benefits__list`, `rc-benefits__image`
+- Learn more: `rc-learn-more__trigger`, `rc-learn-more-modal`, `rc-learn-more-modal__close-button`
+- Plans: `rc-plans-button`, `rc-plans-button__selected`, `rc-plans-button-group`, `rc-plans__label`
+- Purchase options: `rc-purchase-option`, `rc-purchase-option__label`, `rc-purchase-option__selector`, `rc-purchase-option__input`, `rc-purchase-option__checked-indicator`, `rc-purchase-option__price` / `__original-price` / `__discounted-price`, `rc-purchase-option__badge`, `rc-purchase-option__sub-container`, `rc-purchase-option__prices`
+- Wrapper: `rc-content-wrap`, `rc-widget__root`
+
+For the full list and Quantity Upsell parts, use the Recharge docs link above.

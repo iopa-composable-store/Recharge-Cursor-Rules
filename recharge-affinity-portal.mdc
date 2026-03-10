@@ -1,0 +1,61 @@
+---
+description: Customizing the Recharge Affinity customer portal (custom content slots, CSS, theming)
+alwaysApply: false
+---
+# Recharge Affinity Customer Portal
+
+**Canonical docs:**
+
+- [Adding custom content to Affinity](https://docs.getrecharge.com/docs/adding-custom-content-to-affinity)
+- [Using custom CSS in the Affinity customer portal](https://docs.getrecharge.com/docs/using-custom-css-in-the-affinity-customer-portal)
+
+> Applies to the **original** Affinity experience. For the custom Affinity home page (Home Page Builder), see Recharge docs on Custom Affinity home page. Requires Recharge Plus/Custom (content extensions) or Pro/Custom (advanced CSS).
+
+---
+
+## Custom content (slots)
+
+Declare content with an inert script tag; HTML is injected into the slot at runtime.
+
+```html
+<script type="text/html" data-recharge-slot="overview.header">
+  <p class="announcement">Remember to update your preferences!</p>
+</script>
+```
+
+**Slot targets:** Comma-separated; whitespace ignored. Multi-target example: `data-recharge-slot="*.header, overview.footer, subscription.dialog-header"`.
+
+**Layout regions:** `*.header` / `*.footer` / `*.sidebar` (global); or scoped: `overview.header`, `subscriptions.header`, `schedule.header`, `orders.header`, `customer.header`, `shipping.header`, `payment_methods.header`, plus `homepage-header` / `homepage-footer` / `homepage-sidebar` if enabled.
+
+**Dialog slots:** `dialog-header`, `dialog-footer`. Scope by mode: `subscription.dialog-header`, `product.dialog-header`, `product.dialog-footer`, `swap.dialog-header`. Or by route: `overview.subscription.dialog-footer`, `schedule.subscription.dialog-footer`.
+
+**Lifecycle events** (for interactive widgets): `Recharge::slot::mounted` (detail: `name`, `pathname`), `Recharge::slot::unmounted`, `Recharge::slot::render`, `Recharge::slot::remove`. Use a placeholder element in the slot and initialize in JS on mounted.
+
+**Best practices:** Minimal HTML in slot; namespace classes/IDs; no inline JS in the `text/html` block. Multiple scripts for same slot are concatenated in DOM order.
+
+---
+
+## Custom CSS
+
+**Safe targeting only:** Target classes prefixed with `.recharge-`. Do **not** target random-looking classes (e.g. `_15b7gxl0`); they are dynamic and can change.
+
+**Cosmetic only:** Use CSS for color, background, border, font size. Do **not** alter layout (order/position); it is not supported and can break with Recharge updates.
+
+**Theming:** Override variables under `.recharge-theme`. Only put CSS variables inside `.recharge-theme` (no margin, padding, etc.).
+
+```css
+.recharge-theme {
+  --recharge-color-brand: #467c99;
+  --recharge-color-neutral: #0b1317;
+  --recharge-typography-heading-font-family: inherit;
+  --recharge-button-brand: var(--recharge-color-brand);
+  --recharge-corners-radius: 8px;
+  /* App, Cards, Typography scale, etc. – see docs for full list */
+}
+```
+
+**Base components (examples):** `.recharge-heading`, `.recharge-heading-h1`–`h4`, `.recharge-text`, `.recharge-text-p1`–`p5`, `.recharge-button`, `.recharge-button-primary` / `-secondary` / `-tertiary`, `.recharge-action-link`, `.recharge-alert`, `.recharge-badge`, `.recharge-card`, `.recharge-container`, `.recharge-textfield`, `.recharge-tab`, `.recharge-tab-active` / `-inactive`.
+
+**Section/component targeting:** `.recharge-section-*` and `.recharge-component-*` for targeted updates (e.g. `.recharge-section-next-order-actions .recharge-button`).
+
+For full variable list and troubleshooting (e.g. `data-testid="slot-<name>"`, lifecycle logging), use the doc links above.

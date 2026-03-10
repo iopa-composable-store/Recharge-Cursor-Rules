@@ -1,0 +1,99 @@
+---
+description: Recharge notification email templates – Jinja2 variables, loops, filters, and gotchas
+alwaysApply: false
+---
+# Recharge Notification Email Templates
+
+**Canonical docs:** [Using variables for notifications and scripts](https://support.getrecharge.com/hc/en-us/articles/360008830713-Using-variables-for-notifications-and-scripts)
+
+**Related:** [Notifications](https://support.getrecharge.com/hc/en-us/articles/360006356293). Variables in this article do **not** apply to the Upcoming order email; see [How to customize the Upcoming order email](https://support.getrecharge.com/hc/en-us/articles/32332326071959) for that. Customizations are not supported by Recharge support (design and integration policy).
+
+---
+
+## When asking for help
+
+**Prompt the user to share the code for the email template** (or the relevant snippet) when helping with Recharge notification templates. Having the actual template makes it possible to suggest correct variables, fix Jinja2 syntax, and avoid integration-specific mistakes. If the user hasn’t shared it, ask: “Please share the code for the email template you’re editing so I can give accurate suggestions.”
+
+---
+
+## Template engine and format
+
+- Recharge uses **Jinja2**. Use Jinja2 syntax and [built-in filters](http://jinja.pocoo.org/docs/2.9/templates/#list-of-builtin-filters).
+- Variable format: `{{ variable_name }}`. Example: `{{ email }}`, `{{ first_name }}`.
+
+---
+
+## Standard variables (notifications and Thank you page)
+
+Common ones: `first_name`, `last_name`, `email`, `order_number`, `order_name`, `id`, `subtotal_price`, `total_price`, `total_discounts`, `discount`, `discount_code`, `discount_type`, `charge_date`, `total_tax`, `tax`, `total_shipping`, `shipping`, `amount`, `customer`, `billing_address`, `shipping_address`, `shipping_lines`, `refund_amount`.  
+Nested: `shipping_address.first_name`, `shipping_address.address1`, `shipping_address.city`, `shipping_address.zip`, etc.; `tax_lines.title`, `tax_lines.price`.  
+Cart attributes (case-sensitive): `attributes['attribute_name']` — use single quotes inside square brackets.  
+Availability varies by integration (Shopify Checkout vs Recharge Checkout on BigCommerce); see docs.
+
+---
+
+## Notification-only variables (not on Thank you page)
+
+- Magic links: `link`, `subscription_url`, `login_url`, `billing_link`, `delivery_schedule_link`.
+- Price change (ARL): `item.previous_price` (in line_items loop).
+- Shop: `shop_url`, `shop_name`, `shop_address`, `shop_email`.
+- Money with currency: `amount_with_currency(charge_currency)` — see multi-currency below.
+
+Example: `{% if shop_email %}<a href="mailto:{{ shop_email }}">Contact us</a>{% endif %}`
+
+---
+
+## Line items (must use a loop)
+
+Use `{% for item in line_items %}` (not `order.line_items`). Available on `item`: e.g. `product_title`, `title`, `price`, `quantity`, `sku`, `variant_id`, `variant_title`, `product_id`, `name`, `grams`, `fulfillment_service` (integration-dependent).
+
+```jinja2
+{% for item in line_items %}
+  {{ item.product_title }} — {{ item.price }}
+{% endfor %}
+```
+
+Line item properties:
+
+```jinja2
+{% for item in line_items %}
+  {% if item.properties %}
+    {% for p in item.properties %}
+      {{ p }}: {{ item.properties[p] }}
+    {% endfor %}
+  {% endif %}
+{% endfor %}
+```
+
+---
+
+## Money and multi-currency
+
+- **Multi-currency (Shopify Checkout Integration):** Use filter `amount_with_currency(charge_currency, display_currency_code=True|False)` for `subtotal_price`, `total_price`, or `total_discounts`.  
+  Example: `{{ total_price | amount_with_currency(charge_currency, display_currency_code=True) }}`  
+  Omit or set `display_currency_code=False` to hide currency code.
+- Do **not** use Shopify-only filters like `| money_without_currency` in Recharge templates.
+
+---
+
+## Thank you page scripts
+
+Variables can be used in **Storefront → Checkout → Thank you page → Add additional scripts and trackers**. Use `{% if first_time_load %} ... {% endif %}` to render only on first load. Add `?show_scripts=true` to the URL to force scripts to show when debugging.
+
+---
+
+## SMS variables (RechargeSMS / passwordless)
+
+SMS has a **160-character limit**; each variable (except `access_code`) counts as 30 characters. Use `first_name` and `last_name` separately to avoid name cutoff. Variables: `shop_email`, `store_name`, `customer_name`, `first_name`, `last_name`, `access_code` (passwordless only). See docs for full list.
+
+---
+
+## Common gotchas (especially when porting from Shopify)
+
+- **"contains" doesn’t work.** Use `in` instead:  
+  `{% if "Auto Renew" in item.product_title %}` (not `item.product_title contains "Auto Renew"`).
+- **Discounts:** Use single `{{ discount_code }}`; remove Shopify discount loops.
+- **Loop:** Use `{% for line_item in line_items %}` (not `{% for line_item in order.line_items %}`).
+- **Filters:** Remove Shopify-specific filters (e.g. `| money_without_currency`).
+
+For full variable tables and integration-specific availability (Shopify vs BigCommerce), use the canonical doc link above.

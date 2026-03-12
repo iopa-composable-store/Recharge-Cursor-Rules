@@ -1,6 +1,6 @@
 # Recharge Cursor Rules
 
-Cursor rules for Recharge (Affinity portal, notification emails, subscription widget CSS). Use these so AI assistance follows Recharge docs and patterns.
+Cursor rules for Recharge (Affinity portal, bundles, notification emails, subscription widget CSS). Use these so AI assistance follows Recharge docs and patterns.
 
 ## For teammates: how to use these rules
 
@@ -41,6 +41,7 @@ This applies to the **current project** only. Repeat in each project where you w
 | File | Description |
 |------|-------------|
 | `recharge-affinity-portal.mdc` | Affinity customer portal: custom content slots, CSS, theming |
+| `recharge-bundles-widget.mdc` | Bundles 2.0 & custom bundle widgets: API choice, cart flow, CSS/JS hooks, translation overrides |
 | `recharge-notification-email-templates.mdc` | Notification email templates: Jinja2 variables, loops, filters |
 | `recharge-subscription-widget-css.mdc` | Subscription widget: custom CSS, Shadow DOM, `::part()` |
 

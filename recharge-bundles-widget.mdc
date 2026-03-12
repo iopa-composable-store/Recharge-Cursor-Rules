@@ -1,0 +1,84 @@
+---
+description: Recharge Bundles (Bundles 2.0 and custom bundle widgets) – API choice, cart flow, CSS/JS customization, translation overrides
+alwaysApply: false
+---
+# Recharge Bundles (Bundles 2.0 & Custom Bundle Widgets)
+
+**Canonical docs:**
+
+- [Bundles & Custom Bundles – llms.txt](https://storefront.getrecharge.com/client/docs/examples/bundle/llms.txt)
+- [Using custom CSS and JavaScript for the Bundles 2.0 Widget](https://docs.getrecharge.com/docs/using-custom-css-and-javascript-for-the-bundles-20-widget)
+- [Customize bundle widget text using translation overrides](https://docs.getrecharge.com/docs/customize-bundle-widget-text-using-translation-overrides)
+
+---
+
+## Custom bundle widget: API and path
+
+**Do not assume** Online Store vs Headless or Fixed vs Dynamic. Confirm with the user:
+
+1. **Where:** Shopify theme (Online Store) vs headless/custom storefront.
+2. **Bundle type:** Fixed price (single bundle product + `_rb_id`) vs dynamic (line items from selections, price from selections).
+3. **Data loading:**
+   - **Theme only:** Use `recharge.bundleData.loadBundleData(externalProductId)` — returns full bundle + collections + products.
+   - **Headless/custom:** Use `recharge.cdn.getCDNBundleSettings(externalProductId)` and fetch collections/products via Shopify GraphQL.
+4. **Cart:**
+   - **Fixed:** `recharge.bundle.getBundleId(bundle)` → add one line with `properties: { _rb_id: rbId }`.
+   - **Dynamic:** `recharge.bundle.getDynamicBundleItems(bundle, bundleProductHandle)` → add returned items; include `selling_plan` / `sellingPlanId` when subscription is selected.
+5. **Dynamic bundles:** Implement price normalization (cents → display), real-time price updates for subscribe vs one-time, and **selling plan matching** (direct allocation match, then heuristic by frequency + discount). Filter products by compatible selling plans when showing options.
+
+---
+
+## Bundles 2.0: custom CSS and JavaScript
+
+- Add a **Custom liquid** section in the **same template** as the Bundles Widget 2.0 app block. Place it **below** the widget block so overrides apply and scripts run after widget markup.
+- Use only `<style>` and `<script>` in that section; no visible HTML.
+- **Scope all selectors** to the widget container to avoid affecting the rest of the theme.
+
+**Stable hooks (use these; do not rely on auto-generated class names):**
+
+- Container ID: `#recharge-storefront-bundling-widget`
+- Theme root class: `.recharge-storefront-theme`
+- Header: `.recharge-bundle-header`, `.recharge-bundle-title`
+- Variants: `.recharge-bundle-variants`
+- Collections: `.recharge-bundle-collections`, `.recharge-bundle-collection-collapsible`, `.recharge-bundle-collection-non-collapsible`
+- Products: `.recharge-bundle-products-container`, `.recharge-bundle-product-item`
+- Cross-sells: `.recharge-bundle-cross-sells`
+- Data attributes: `data-recharge-product-id`, `data-recharge-variant-id` for targeting specific cards.
+
+**Example scope:**
+
+```css
+#recharge-storefront-bundling-widget .recharge-storefront-theme {
+  /* your styles */
+}
+#recharge-storefront-bundling-widget .recharge-bundle-product-item {
+  border-radius: 12px;
+}
+```
+
+- If JS depends on widget DOM, run it after DOM ready (e.g. `DOMContentLoaded`).
+
+---
+
+## Bundles 2.0: translation overrides
+
+- Set **before** the widget script loads: `window.StorefrontBundlingWidget = window.StorefrontBundlingWidget || {}` and `window.StorefrontBundlingWidget.customTranslations = { ... }`.
+- Structure: `{ [locale]: { [translation_key]: "custom value" } }` (e.g. `en`, `es`). Only override keys you need.
+- **Keep placeholders intact:** `{count}`, `{price}`, `{title}`, `{min}`, `{max}`, `<price/>`, etc.
+
+**Example (in Custom liquid section, before widget loads):**
+
+```html
+<script>
+  window.StorefrontBundlingWidget = window.StorefrontBundlingWidget || {};
+  window.StorefrontBundlingWidget.customTranslations = {
+    en: {
+      general_add_to_cart: 'Add now',
+      cross_sells_title: 'Treat yourself: add extras',
+      bundle_summary_label: 'Your bundle summary',
+    },
+  };
+</script>
+```
+
+Common keys: `general_add_to_cart`, `general_add_to_cart_price`, `bundle_summary_label`, `cross_sells_title`, `status_choose`, `status_choose_at_least`, `status_add_range`, plus validation, frequency, and ARIA keys — see the translation overrides doc for the full list.
